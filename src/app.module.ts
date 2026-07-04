@@ -5,9 +5,10 @@ import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { ProductsModule } from './modules/products/products.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, CategoriesModule, ProductsModule],
+  imports: [PrismaModule, AuthModule, CategoriesModule, ProductsModule, InventoryModule],
   controllers: [],
   providers: [
     {
