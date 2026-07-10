@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create.order.dto';
 import { UpdateOrderStatusDto } from './dto/update.order.status.dto';
@@ -50,7 +55,7 @@ export class OrdersService {
 
       return tx.order.create({
         data: {
-          userId,
+          user: { connect: { id: userId } },
           total,
           status: 'pending',
           items: { create: itemsData },
