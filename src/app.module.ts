@@ -7,9 +7,10 @@ import { CategoriesModule } from './modules/categories/categories.module';
 import { ProductsModule } from './modules/products/products.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, CategoriesModule, ProductsModule, InventoryModule, OrdersModule],
+  imports: [PrismaModule, AuthModule, CategoriesModule, ProductsModule, InventoryModule, OrdersModule, UsersModule],
   controllers: [],
   providers: [
     {
