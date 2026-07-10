@@ -8,9 +8,11 @@ import { ProductsModule } from './modules/products/products.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { UsersModule } from './modules/users/users.module';
+import { ReviewsModule } from './modules/reviews/reviews.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, CategoriesModule, ProductsModule, InventoryModule, OrdersModule, UsersModule],
+  imports: [PrismaModule, AuthModule, CategoriesModule, ProductsModule, InventoryModule, OrdersModule, ReviewsModule, UsersModule],
+
   controllers: [],
   providers: [
     {
