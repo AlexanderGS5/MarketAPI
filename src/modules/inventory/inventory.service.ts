@@ -1,9 +1,11 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AdjustStockDto } from './dto/adjust.stock.dto';
 
 @Injectable()
 export class InventoryService {
+  private readonly logger = new Logger(InventoryService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async findByProduct(productId: number) {
@@ -41,13 +43,19 @@ export class InventoryService {
       );
     }
 
-    return this.prisma.inventory.update({
-      where: { productId },
-      data: { stock: newStock },
-    });
+    try {
+      return await this.prisma.inventory.update({
+        where: { productId },
+        data: { stock: newStock },
+      });
+    } catch (error) {
+      this.logger.error(`Error al ajustar stock del producto ${productId}`, error);
+      throw new InternalServerErrorException(
+        'No se pudo actualizar el inventario, intenta de nuevo',
+      );
+    }
   }
 
-  // Usado internamente por el módulo orders al confirmar una compra.
   async decrementForOrder(productId: number, quantity: number) {
     const inventory = await this.findByProduct(productId);
     if (inventory.stock < quantity) {
