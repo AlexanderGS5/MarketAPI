@@ -1,9 +1,11 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePaymentDto } from './dto/create.payment.dto';
 
 @Injectable()
 export class PaymentsService {
+  private readonly logger = new Logger(PaymentsService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: number, dto: CreatePaymentDto) {
@@ -22,23 +24,30 @@ export class PaymentsService {
       throw new BadRequestException('Esta orden ya tiene un pago registrado');
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      const payment = await tx.payment.create({
-        data: {
-          orderId: order.id,
-          method: dto.method,
-          amount: order.total,
-          status: 'completed',
-        },
-      });
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const payment = await tx.payment.create({
+          data: {
+            orderId: order.id,
+            method: dto.method,
+            amount: order.total,
+            status: 'completed',
+          },
+        });
 
-      await tx.order.update({
-        where: { id: order.id },
-        data: { status: 'paid' },
-      });
+        await tx.order.update({
+          where: { id: order.id },
+          data: { status: 'paid' },
+        });
 
-      return payment;
-    });
+        return payment;
+      });
+    } catch (error) {
+      this.logger.error(`Error registrando el pago de la orden ${dto.orderId}`, error);
+      throw new InternalServerErrorException(
+        'No se pudo registrar el pago, intenta de nuevo',
+      );
+    }
   }
 
   async findByOrder(userId: number, orderId: number) {
