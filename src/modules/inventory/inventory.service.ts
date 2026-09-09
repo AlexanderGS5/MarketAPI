@@ -8,6 +8,11 @@ export class InventoryService {
 
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Obtiene el registro de inventario de un producto, incluyendo los datos del producto.
+   * @param productId ID del producto a consultar.
+   * @throws NotFoundException si no existe inventario para ese producto.
+   */
   async findByProduct(productId: number) {
     const inventory = await this.prisma.inventory.findUnique({
       where: { productId },
@@ -21,6 +26,11 @@ export class InventoryService {
     return inventory;
   }
 
+  /**
+   * Genera un reporte de productos cuyo stock está en o por debajo de un umbral,
+   * ordenados de menor a mayor stock.
+   * @param threshold Umbral de stock bajo. Por defecto 5.
+   */
   findLowStock(threshold = 5) {
     return this.prisma.inventory.findMany({
       where: { stock: { lte: threshold } },
@@ -29,6 +39,14 @@ export class InventoryService {
     });
   }
 
+  /**
+   * Ajusta el stock de un producto, sumando (entrada) o restando (salida) la cantidad indicada.
+   * @param productId ID del producto.
+   * @param dto Cantidad y tipo de operación ('increase' | 'decrease').
+   * @throws BadRequestException si una salida deja el stock en negativo.
+   * @throws NotFoundException si el producto no tiene inventario registrado.
+   * @throws InternalServerErrorException si ocurre un error inesperado al actualizar (ver Actividad 10).
+   */
   async adjustStock(productId: number, dto: AdjustStockDto) {
     const inventory = await this.findByProduct(productId);
 
@@ -56,6 +74,12 @@ export class InventoryService {
     }
   }
 
+  /**
+   * Descuenta stock de un producto como parte del procesamiento de una orden.
+   * @param productId ID del producto.
+   * @param quantity Cantidad a descontar.
+   * @throws BadRequestException si no hay stock suficiente para cubrir la orden.
+   */
   async decrementForOrder(productId: number, quantity: number) {
     const inventory = await this.findByProduct(productId);
     if (inventory.stock < quantity) {
